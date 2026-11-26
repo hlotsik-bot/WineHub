@@ -56,6 +56,7 @@ export default async function Home() {
           <a className="btn ghost" href="/atlas">Відкрити атлас</a>
         </div>
       </div></div>
+      <footer className="site-foot"><span>Винний хаб · навчання вину українською</span><a href="/admin">Вхід</a></footer>
     </div></div>
   );
 }
