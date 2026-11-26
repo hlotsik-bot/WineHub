@@ -30,6 +30,17 @@ function labelPoint(geo: any, bb: any): [number, number] {
   let x = 0, y = 0; for (const p of best) { x += p[0]; y += p[1]; }
   return [x / best.length, y / best.length];
 }
+/** Douglas–Peucker: river names need smooth lines, the drawn rivers are too wiggly for text to follow. */
+function simplifyLine(pts: number[][], tol: number): number[][] {
+  if (pts.length < 3) return pts;
+  const [a, b] = [pts[0], pts[pts.length - 1]]; let idx = 0, max = 0;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i], dx = b[0] - a[0], dy = b[1] - a[1];
+    const d = Math.abs(dy * p[0] - dx * p[1] + b[0] * a[1] - b[1] * a[0]) / (Math.hypot(dx, dy) || 1);
+    if (d > max) { max = d; idx = i; }
+  }
+  return max > tol ? [...simplifyLine(pts.slice(0, idx + 1), tol).slice(0, -1), ...simplifyLine(pts.slice(idx), tol)] : [a, b];
+}
 function css(name: string) { return getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim(); }
 const TY: Record<string, [string, string]> = {
   red: ['Червоне', 'var(--red)'], white: ['Біле', 'var(--white)'], rose: ['Рожеве', 'var(--rose)'], orange: ['Бурштинове', 'var(--sweet)'],
@@ -160,7 +171,7 @@ export default function Atlas({ index, lessons, initialZone }: { index: Country[
       ? `https://api.maptiler.com/maps/dataviz${dark ? '-dark' : ''}/style.json?key=${KEY}`
       : { version: 8, glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf', sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': css('ocean') } }] };
     const m = new maplibregl.Map({ container: box.current, style, center: [15, 40], zoom: 1.6, attributionControl: { compact: true }, maxPitch: 75 });
-    map.current = m;
+    map.current = m; (window as any).__atlas = m; // handy for debugging in the browser console
     m.on('style.load', async () => {
       try { (m as any).setProjection({ type: 'globe' }); } catch { /* older engines stay flat */ }
       const world = await fetch('/data/world.json').then(r => r.json());
@@ -171,11 +182,33 @@ export default function Atlas({ index, lessons, initialZone }: { index: Country[
         m.addLayer({ id: 'land-line', type: 'line', source: 'world', paint: { 'line-color': css('border'), 'line-width': 0.6 } });
         fetch('/data/water.json').then(r => r.json()).then(w => {
           m.addSource('lakes', { type: 'geojson', data: { type: 'FeatureCollection', features: w.lakes.map((l: any) => ({ type: 'Feature', properties: {}, geometry: l.g })) } });
-          m.addSource('rivers', { type: 'geojson', data: { type: 'FeatureCollection', features: w.rivers.map((r: any) => ({ type: 'Feature', properties: { s: r.s, z: r.z }, geometry: r.g })) } });
+          m.addSource('rivers', { type: 'geojson', data: { type: 'FeatureCollection', features: w.rivers.map((r: any) => ({ type: 'Feature', properties: { s: r.s, z: r.z, n: r.n || '' }, geometry: r.g })) } });
+          // smoothed copies of the named rivers, used only to place their names
+          m.addSource('river-names', { type: 'geojson', data: { type: 'FeatureCollection', features: w.rivers.filter((r: any) => r.n).map((r: any) => ({ type: 'Feature', properties: { n: r.n, z: r.z }, geometry: { type: 'MultiLineString', coordinates: r.g.coordinates.map((l: number[][]) => simplifyLine(l, 0.04)) } })) } });
+          // one label point per named lake (polygon labels would repeat on every tile)
+          m.addSource('lake-labels', { type: 'geojson', data: { type: 'FeatureCollection', features: w.lakes.filter((l: any) => l.n).map((l: any) => ({ type: 'Feature', properties: { n: l.n, z: l.z }, geometry: { type: 'Point', coordinates: labelPoint(l.g.type === 'Polygon' ? { coordinates: [l.g.coordinates] } : l.g, [[0, 0], [0, 0]]) } })) } });
           m.addLayer({ id: 'lakes', type: 'fill', source: 'lakes', paint: { 'fill-color': css('water') } }, 'zones-fill');
           m.addLayer({ id: 'rivers', type: 'line', source: 'rivers', filter: ['<=', ['get', 'z'], ['zoom']], paint: { 'line-color': css('river'), 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.6, 9, 2] } } as any, 'zones-fill');
+          const water = { 'text-color': css('river-ink'), 'text-halo-color': css('halo'), 'text-halo-width': 1.4 };
+          m.addLayer({ id: 'river-labels', type: 'symbol', source: 'river-names', filter: ['<=', ['get', 'z'], ['+', ['zoom'], 0.5]],
+            layout: { 'symbol-placement': 'line', 'text-field': ['get', 'n'], 'text-font': ['Open Sans Semibold'], 'text-size': 11.5, 'symbol-spacing': 250, 'text-max-angle': 50, 'text-keep-upright': true, 'text-letter-spacing': 0.04 }, paint: water } as any, 'zones-label');
+          m.addLayer({ id: 'lake-labels', type: 'symbol', source: 'lake-labels', filter: ['<=', ['get', 'z'], ['+', ['zoom'], 1.2]],
+            layout: { 'text-field': ['get', 'n'], 'text-font': ['Open Sans Semibold'], 'text-size': 11.5, 'text-max-width': 8 }, paint: water } as any, 'zones-label');
+        }).catch(() => {});
+        // seas and oceans
+        fetch('/data/marine.json').then(r => r.json()).then((list: any[]) => {
+          m.addSource('marine', { type: 'geojson', data: { type: 'FeatureCollection', features: list.map(s => ({ type: 'Feature', properties: { n: s.n, z: s.z, r: s.r }, geometry: { type: 'Point', coordinates: s.c } })) } });
+          m.addLayer({ id: 'marine-labels', type: 'symbol', source: 'marine', filter: ['<=', ['get', 'z'], ['+', ['zoom'], 1.5]],
+            layout: { 'text-field': ['get', 'n'], 'text-font': ['Open Sans Semibold'], 'text-size': ['match', ['get', 'r'], 0, 15, 1, 13, 2, 12, 11], 'text-letter-spacing': 0.12, 'text-max-width': 7, 'symbol-sort-key': ['get', 'r'] },
+            paint: { 'text-color': css('river-ink'), 'text-opacity': 0.85, 'text-halo-color': css('ocean'), 'text-halo-width': 1 } } as any, 'zones-label');
         }).catch(() => {});
       } else {
+        // MapTiler basemap: show its place and water names in Ukrainian where the data has them
+        for (const l of m.getStyle().layers || []) {
+          if (l.type === 'symbol' && JSON.stringify((l.layout as any)?.['text-field'] || '').includes('name')) {
+            try { m.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:uk'], ['get', 'name:latin'], ['get', 'name']]); } catch { /* layer without names */ }
+          }
+        }
         m.addSource('terrain', { type: 'raster-dem', url: `https://api.maptiler.com/tiles/terrain-rgb-v2/tiles.json?key=${KEY}`, tileSize: 256 });
         m.addLayer({ id: 'hillshade', type: 'hillshade', source: 'terrain', layout: { visibility: 'none' }, paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': css('relief') } });
       }
