@@ -205,14 +205,21 @@ export default function Atlas({ index, lessons, initialZone }: { index: Country[
       for (const r of roots) if (!r.loaded && c.lng > r.bb![0][0] && c.lng < r.bb![1][0] && c.lat > r.bb![0][1] && c.lat < r.bb![1][1]) loadCountry(r).catch(() => {});
     });
     m.on('click', e => {
-      const pin = m.queryRenderedFeatures(e.point, { layers: ['pins'] })[0];
-      if (pin) { const z = byId.current.get(pin.properties.zone as string); const p = z?.p.find(x => x.id === pin.properties.id); if (p) { setProd(p); return; } }
+      // a pin is tiny, so accept taps around it and on its name label too; the nearest pin wins
+      const T = 12, { x, y } = e.point;
+      const pins = m.queryRenderedFeatures([[x - T, y - T], [x + T, y + T]], { layers: ['pins', 'pin-labels'] });
+      if (pins.length) {
+        const dist = (f: any) => { const q = m.project(f.geometry.coordinates); return Math.hypot(q.x - x, q.y - y); };
+        const pin = pins.reduce((a, b) => (dist(b) < dist(a) ? b : a));
+        const z = byId.current.get(pin.properties.zone as string); const p = z?.p.find(v => v.id === pin.properties.id);
+        if (p) { setProd(p); return; }
+      }
       const zs = m.queryRenderedFeatures(e.point, { layers: ['zones-hit'] });
       if (zs.length) { const f = zs.reduce((a, b) => ((b.properties.depth as number) > (a.properties.depth as number) ? b : a)); const n = byId.current.get(f.properties.id as string); if (n) { select(n); return; } }
       const c = m.queryRenderedFeatures(e.point, { layers: ['countries'] })[0];
       if (c) { const r = roots.find(x => index.find(i => i.code === x.id)?.worldId === c.properties.wid); if (r) select(r); }
     });
-    for (const l of ['pins', 'zones-hit', 'countries']) {
+    for (const l of ['pins', 'pin-labels', 'zones-hit', 'countries']) {
       m.on('mouseenter', l, () => { m.getCanvas().style.cursor = 'pointer'; });
       m.on('mouseleave', l, () => { m.getCanvas().style.cursor = ''; });
     }
