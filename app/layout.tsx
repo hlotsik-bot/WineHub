@@ -5,7 +5,7 @@ import Nav from '@/components/Nav';
 
 export const metadata: Metadata = {
   title: 'Винний хаб',
-  description: 'Навчання вину українською: спільний старт і два шляхи — для себе або для професії, з інтерактивним атласом винних регіонів світу.',
+  description: 'Навчання вину українською: вино від А до Я — три рівні знань і програма для HoReCa, з інтерактивним атласом винних регіонів світу.',
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 

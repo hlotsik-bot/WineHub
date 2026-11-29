@@ -13,40 +13,46 @@ export default async function Home() {
       <div className="hero">
         <div>
           <div className="eyebrow">Навчальний винний хаб · українською</div>
-          <h1>Вино <em>для себе</em> чи <em>для роботи</em></h1>
-          <p>Безкоштовний спільний старт, а далі два шляхи: «Для себе» — щоб розуміти й смакувати вино, і «Професія» — для тих, хто продає, подає й радить вино. Кожен урок прив&apos;язаний до інтерактивного атласу.</p>
+          <h1>Вино <em>від А до Я</em></h1>
+          <p>Навчання, яке допоможе по-справжньому розуміти вино: що в келиху, звідки воно і чому смакує саме так. Кожен урок прив&apos;язаний до інтерактивного атласу винних регіонів світу.</p>
           <div className="actions">
-            {first && <a className="btn" href={`/learn/${first.level}/${first.id}`}>Почати перший урок</a>}
+            <a className="btn" href="#learn">Обрати навчання</a>
             <a className="btn ghost" href="/atlas">Відкрити атлас</a>
           </div>
         </div>
         <div className="ladder" aria-hidden="true">
-          {LEVELS.map(l => <div className="rung" key={l.id}><div className="glass"><Glass level={l.id} /></div><div><b>{l.name}</b><span>{l.tag}</span></div></div>)}
+          {LEVELS.slice(0, 3).map(l => <div className="rung" key={l.id}><div className="glass"><Glass level={l.id} /></div><div><b>{l.name}</b><span>{l.tag}</span></div></div>)}
         </div>
       </div>
 
-      <div className="sec"><div className="eyebrow">Як влаштоване навчання</div><h2>Почни з основ</h2>
-        {(() => { const lv = LEVELS[0], ls = lessons.filter(l => l.level === lv.id); return (
-          <a className="lv start-card" href={`/learn/${lv.id}`}>
-            <div><span className="eyebrow">{lv.tag}</span>
-              <h3>{lv.name}</h3><p>{lv.intro}</p></div>
-            <div className="meta"><span className={`pill ${lv.price[0]}`}>{lv.price[1]}</span><span>{lv.modules.length} модулів · {ls.length} уроків</span></div>
-          </a>); })()}
-        <div className="fork-q">Далі обери свій шлях: ти цікавишся вином для себе чи працюєш з ним?</div>
-        <div className="tracks">
-          {LEVELS.slice(1).map(lv => {
+      <div className="sec" id="learn"><div className="eyebrow">Навчання</div><h2>Обери свій рівень</h2>
+        <p className="sec-lead">Три рівні знань: почни з нуля або з того місця, де ти вже є.</p>
+        <div className="levels">
+          {LEVELS.slice(0, 3).map(lv => {
             const ls = lessons.filter(l => l.level === lv.id);
-            const mods = lv.shared ? lv.modules : lv.modules.slice(-2);
             return (
               <a className="lv" href={`/learn/${lv.id}`} key={lv.id}>
-                <div className="head"><span className="eyebrow">{lv.tag}</span><span className={`pill ${lv.price[0]}`}><Lock />{lv.price[1]}</span></div>
+                <div className="head"><span className="num">{lv.id}</span><span className={`pill ${lv.price[0]}`}>{lv.id > 1 && <Lock />}{lv.price[1]}</span></div>
+                <span className="eyebrow">{lv.tag.replace(/^Рівень \d · /, '')}</span>
                 <h3>{lv.name}</h3><p>{lv.intro}</p>
-                <ul>{lv.shared ? <li>8 спільних модулів у поглибленій версії</li> : <li>8 модулів: виноградник, виноробство, регіони світу, дегустація</li>}{mods.map(m => <li key={m}>{m}</li>)}</ul>
-                <div className="meta"><span>{lv.modules.length + (lv.shared?.length || 0)} модулів · {ls.length} уроків</span></div>
+                <ul>{lv.modules.slice(0, 4).map(m => <li key={m}>{m}</li>)}{lv.modules.length > 4 && <li>і ще {lv.modules.length - 4}</li>}</ul>
+                <div className="meta"><span>{lv.modules.length} модулів · {ls.length} уроків</span></div>
               </a>
             );
           })}
         </div>
+        {(() => { const lv = LEVELS[3]; if (!lv) return null; const ls = lessons.filter(l => l.level === lv.id); return (
+          <a className="lv horeca" href={`/learn/${lv.id}`}>
+            <div>
+              <div className="eyebrow">Окремо · для тих, хто працює з вином</div>
+              <h3>{lv.name}</h3>
+              <p>{lv.intro}</p>
+            </div>
+            <div className="side">
+              <ul>{lv.modules.map(m => <li key={m}>{m}</li>)}</ul>
+              <div className="meta"><span className={`pill ${lv.price[0]}`}><Lock />{lv.price[1]}</span><span>{lv.modules.length} модулів · {ls.length} уроків</span></div>
+            </div>
+          </a>); })()}
       </div>
 
       {first && (

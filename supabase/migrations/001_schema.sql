@@ -93,7 +93,7 @@ create index if not exists wines_producer_idx on public.wines(producer_id);
 -- ---------- learning ----------
 create table if not exists public.lessons (
   id text primary key,                 -- slug used in the URL
-  level int not null check (level between 1 and 3),
+  level int not null check (level between 1 and 4),
   module text not null default '',
   ord int not null default 0,
   title text not null,
