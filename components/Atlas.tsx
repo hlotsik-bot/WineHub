@@ -323,7 +323,7 @@ export default function Atlas({ index, lessons, initialZone }: { index: Country[
             {sel.k.length > 0 && <div className="kids">{sel.k.map(ch => <button type="button" key={ch.id} onClick={() => select(ch)}>{ch.n}</button>)}</div>}
             {sel.k.length === 0 && sel.p.length > 0 && <div className="kids">{sel.p.map(p => <button type="button" key={p.id} onClick={() => setProd(p)}>{p.name}</button>)}</div>}
             <div className="hint"><i />{hint}</div>
-            {sel.approx && sel.depth > 0 && <div className="t">Межі зони умовні</div>}
+            {sel.depth > 0 && <div className="t note">Межі на карті орієнтовні: вони показують, де роблять вино, а не юридичні кордони апеласьйону.</div>}
             {zoneLessons.length > 0 && (
               <div className="learn"><div className="k">Вивчити</div>
                 {zoneLessons.map(l => l.published
