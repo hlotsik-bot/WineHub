@@ -20,6 +20,7 @@ const BOUNDS = {
 const SOURCE: Record<string, string> = {
   us: 'реєстр американських виноробних зон (AVA, UC Davis)',
   fr: 'делімітація ділянок AOC від INAO, спрощена для карти',
+  au: 'межі географічних зазначень (GI) від Wine Australia',
 };
 
 /** Map zoom at which a box of the given size spans `px` pixels (Web Mercator, 512 px tiles). */
@@ -180,7 +181,7 @@ export default function Atlas({ index, lessons, initialZone }: { index: Country[
     const style: any = KEY
       ? `https://api.maptiler.com/maps/dataviz${dark ? '-dark' : ''}/style.json?key=${KEY}`
       : { version: 8, glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf', sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': css('ocean') } }] };
-    const m = new maplibregl.Map({ container: box.current, style, center: [15, 40], zoom: 1.6, attributionControl: { compact: true, customAttribution: 'Межі AOC: INAO (Licence Ouverte) · AVA: UC Davis (CC0)' }, maxPitch: 75 });
+    const m = new maplibregl.Map({ container: box.current, style, center: [15, 40], zoom: 1.6, attributionControl: { compact: true, customAttribution: 'Межі AOC: INAO (Licence Ouverte) · AVA: UC Davis (CC0) · GI Австралії: Wine Australia' }, maxPitch: 75 });
     map.current = m; (window as any).__atlas = m; // handy for debugging in the browser console
     m.on('style.load', async () => {
       try { (m as any).setProjection({ type: 'globe' }); } catch { /* older engines stay flat */ }
