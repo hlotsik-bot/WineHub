@@ -13,10 +13,14 @@ const OPEN_PX = 170, PIN_PX = 140;
 type Node = Omit<Zone, 'k' | 'p'> & { depth: number; country: string; parent: Node | null; k: Node[]; p: Producer[]; openz: number; minz: number; pinz: number; loaded?: boolean };
 
 const BOUNDS = {
-  o: 'Межі офіційні: за реєстром американських виноробних зон (AVA, UC Davis).',
+  o: 'Межі офіційні',
   c: 'Межі зібрані з кордонів громад, що входять до зони: близькі до офіційних, але можуть відрізнятися в деталях.',
   u: 'Межі умовні: показують, де приблизно роблять вино, а не точні офіційні кордони.',
 } as const;
+const SOURCE: Record<string, string> = {
+  us: 'реєстр американських виноробних зон (AVA, UC Davis)',
+  fr: 'делімітація ділянок AOC від INAO, спрощена для карти',
+};
 
 /** Map zoom at which a box of the given size spans `px` pixels (Web Mercator, 512 px tiles). */
 function zoomFor(bb: [[number, number], [number, number]], px: number) {
@@ -176,7 +180,7 @@ export default function Atlas({ index, lessons, initialZone }: { index: Country[
     const style: any = KEY
       ? `https://api.maptiler.com/maps/dataviz${dark ? '-dark' : ''}/style.json?key=${KEY}`
       : { version: 8, glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf', sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': css('ocean') } }] };
-    const m = new maplibregl.Map({ container: box.current, style, center: [15, 40], zoom: 1.6, attributionControl: { compact: true }, maxPitch: 75 });
+    const m = new maplibregl.Map({ container: box.current, style, center: [15, 40], zoom: 1.6, attributionControl: { compact: true, customAttribution: 'Межі AOC: INAO (Licence Ouverte) · AVA: UC Davis (CC0)' }, maxPitch: 75 });
     map.current = m; (window as any).__atlas = m; // handy for debugging in the browser console
     m.on('style.load', async () => {
       try { (m as any).setProjection({ type: 'globe' }); } catch { /* older engines stay flat */ }
@@ -329,7 +333,7 @@ export default function Atlas({ index, lessons, initialZone }: { index: Country[
             {sel.k.length > 0 && <div className="kids">{sel.k.map(ch => <button type="button" key={ch.id} onClick={() => select(ch)}>{ch.n}</button>)}</div>}
             {sel.k.length === 0 && sel.p.length > 0 && <div className="kids">{sel.p.map(p => <button type="button" key={p.id} onClick={() => setProd(p)}>{p.name}</button>)}</div>}
             <div className="hint"><i />{hint}</div>
-            {sel.depth > 0 && <div className="t note">{BOUNDS[sel.b || 'u']}</div>}
+            {sel.depth > 0 && <div className="t note">{sel.b === 'o' ? `${BOUNDS.o}: ${SOURCE[sel.country] || 'за офіційним реєстром'}.` : BOUNDS[sel.b || 'u']}</div>}
             {zoneLessons.length > 0 && (
               <div className="learn"><div className="k">Вивчити</div>
                 {zoneLessons.map(l => l.published

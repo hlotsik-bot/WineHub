@@ -34,4 +34,8 @@ npm run dev
 
 ## Джерела даних атласу
 
-Межі адміністративних одиниць — geoBoundaries (CC BY 4.0), France GeoJSON, openpolis, es-atlas, VG250 (© BKG); межі AVA США — UC Davis Library AVA project (CC0); річки й озера — Natural Earth; рельєф у прототипі — ETOPO1 (NOAA) через fatiando-data (CC BY 4.0).
+Межі адміністративних одиниць — geoBoundaries (CC BY 4.0), France GeoJSON, openpolis, es-atlas, VG250 (© BKG); межі AVA США — UC Davis Library AVA project (CC0); межі AOC Франції — «Délimitation parcellaire des AOC viticoles» INAO, data.gouv.fr (Licence Ouverte / Etalab), спрощені для карти; річки й озера — Natural Earth; рельєф у прототипі — ETOPO1 (NOAA) через fatiando-data (CC BY 4.0).
+
+### Точність меж
+
+Кожна зона має поле `b`: `o` — офіційні межі (AVA у США, делімітація INAO у Франції), `c` — зібрані з кордонів громад, `u` — умовні. Картка зони показує це підписом.
