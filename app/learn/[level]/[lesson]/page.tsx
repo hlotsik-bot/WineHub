@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { marked } from 'marked';
-import { getLesson } from '@/lib/content';
+import { getLesson, LEVEL_NAME } from '@/lib/content';
 import Quiz from '@/components/Quiz';
 
 export const revalidate = 60;
@@ -12,9 +12,9 @@ export default async function LessonPage({ params }: { params: Promise<{ level: 
   const html = await marked.parse(l.body || '');
   return (
     <div className="view"><div className="page narrow lesson">
-      <div className="crumb"><a href="/">Навчання</a><span>›</span><a href={`/learn/${l.level}`}>Рівень {l.level}</a><span>›</span><span>{l.module}</span></div>
+      <div className="crumb"><a href="/">Навчання</a><span>›</span><a href={`/learn/${l.level}`}>{LEVEL_NAME[l.level] || `Етап ${l.level}`}</a><span>›</span><span>{l.module}</span></div>
       <h1>{l.title}</h1>
-      <div className="lmeta"><span className="pill free">Рівень {l.level}</span>{l.minutes && <><span>·</span><span>{l.minutes} хвилин</span></>}</div>
+      <div className="lmeta"><span className="pill free">{LEVEL_NAME[l.level] || `Етап ${l.level}`}</span>{l.minutes && <><span>·</span><span>{l.minutes} хвилин</span></>}</div>
       {l.lead && <p className="lead">{l.lead}</p>}
       {l.zone_ids?.length > 0 && <p><a className="btn ghost" href={`/atlas?zone=${encodeURIComponent(l.zone_ids[0])}`}>Відкрити в атласі</a></p>}
       <div className="md" dangerouslySetInnerHTML={{ __html: html }} />

@@ -35,7 +35,7 @@ export default function Quiz({ id, items, levelHref }: { id: string; items: Quiz
           <>
             <div className="badge"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" fill="var(--vine)" /><path d="M16 27l7 7 13-15" fill="none" stroke="var(--surface)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
               <div><b>Урок пройдено</b><span className="score">Правильних відповідей: {ok} з {items.length}</span></div></div>
-            <div className="row"><a className="btn" href={levelHref}>До програми рівня</a></div>
+            <div className="row"><a className="btn" href={levelHref}>До програми</a></div>
           </>
         )}
       </div>

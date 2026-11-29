@@ -12,7 +12,7 @@ export type Country = {
   code: string; worldId: string; bbox: [[number, number], [number, number]]; name: string; kind: string;
   intro: string; grapes: string[]; crus?: Cru[]; zones: number; producers: number;
 };
-export type Level = { id: number; plan: string; name: string; price: [string, string]; wset: string; intro: string; outcome: string; modules: string[] };
+export type Level = { id: number; plan: string; name: string; price: [string, string]; tag: string; shared?: string[]; intro: string; outcome: string; modules: string[] };
 export type QuizItem = { q: string; o: string[]; a: number; why: string };
 export type Lesson = {
   id: string; level: number; module: string; ord: number; title: string; minutes: number | null;

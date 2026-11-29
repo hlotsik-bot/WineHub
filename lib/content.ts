@@ -4,6 +4,7 @@ import { supabase } from './supabase';
 import type { Lesson, Level } from './types';
 
 export const LEVELS = curriculum.levels as Level[];
+export const LEVEL_NAME: Record<number, string> = Object.fromEntries(LEVELS.map(l => [l.id, l.name]));
 const STATIC = curriculum.lessons as Lesson[];
 
 export async function getLessons(level?: number): Promise<Lesson[]> {

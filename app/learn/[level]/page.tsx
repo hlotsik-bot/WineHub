@@ -14,13 +14,21 @@ export default async function LevelPage({ params }: { params: Promise<{ level: s
   const mods = lv.modules.map(m => ({ name: m, items: lessons.filter(l => l.module === m) }));
   return (
     <div className="view"><div className="page narrow">
-      <a className="back" href="/">← Усі рівні</a>
+      <a className="back" href="/">← На головну</a>
       <div className="lvhead">
-        <div className="row"><span className="eyebrow">Рівень {lv.id}</span><span className={`pill ${lv.price[0]}`}>{locked && <Lock />}{lv.price[1]}</span></div>
+        <div className="row"><span className="eyebrow">{lv.tag}</span><span className={`pill ${lv.price[0]}`}>{locked && <Lock />}{lv.price[1]}</span></div>
         <h1>{lv.name}</h1><p>{lv.intro}</p><p><b>Результат:</b> {lv.outcome}</p>
-        <div className="eyebrow">{lv.modules.length} модулів · {lessons.length} уроків · {lv.wset}</div>
+        <div className="eyebrow">{lv.shared ? `${lv.shared.length} спільних + ${lv.modules.length} професійних модулів` : `${lv.modules.length} модулів`} · {lessons.length} уроків</div>
       </div>
-      {locked && <div className="lockbox"><p>{lv.id === 2 ? 'Рівень відкриватиметься з підпискою.' : 'Курс купуватиметься окремо, з доступом на 12 місяців.'} Поки можна переглянути програму.</p></div>}
+      {locked && <div className="lockbox"><p>{lv.id === 2 ? 'Трек відкриватиметься з підпискою.' : 'Курс купуватиметься окремо, з доступом на 12 місяців.'} Поки можна переглянути програму.</p></div>}
+      {lv.shared && (
+        <section className="shared">
+          <h3>Спільні модулі, поглиблена версія</h3>
+          <p>Ті самі теми, що в треку <a href="/learn/2">«Для себе»</a>, але з професійною глибиною: класифікації, причини стилю, письмові пояснення.</p>
+          <ol>{lv.shared.map(m => <li key={m}>{m}</li>)}</ol>
+        </section>
+      )}
+      {lv.shared && <h2 className="mods-h">Професійні модулі</h2>}
       <div className="mods">
         {mods.map((m, i) => (
           <section className="mod" key={m.name}>
