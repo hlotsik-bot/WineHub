@@ -12,6 +12,12 @@ const OPEN_PX = 170, PIN_PX = 140;
 
 type Node = Omit<Zone, 'k' | 'p'> & { depth: number; country: string; parent: Node | null; k: Node[]; p: Producer[]; openz: number; minz: number; pinz: number; loaded?: boolean };
 
+const BOUNDS = {
+  o: 'Межі офіційні: за реєстром американських виноробних зон (AVA, UC Davis).',
+  c: 'Межі зібрані з кордонів громад, що входять до зони: близькі до офіційних, але можуть відрізнятися в деталях.',
+  u: 'Межі умовні: показують, де приблизно роблять вино, а не точні офіційні кордони.',
+} as const;
+
 /** Map zoom at which a box of the given size spans `px` pixels (Web Mercator, 512 px tiles). */
 function zoomFor(bb: [[number, number], [number, number]], px: number) {
   const lat = (bb[0][1] + bb[1][1]) / 2;
@@ -323,7 +329,7 @@ export default function Atlas({ index, lessons, initialZone }: { index: Country[
             {sel.k.length > 0 && <div className="kids">{sel.k.map(ch => <button type="button" key={ch.id} onClick={() => select(ch)}>{ch.n}</button>)}</div>}
             {sel.k.length === 0 && sel.p.length > 0 && <div className="kids">{sel.p.map(p => <button type="button" key={p.id} onClick={() => setProd(p)}>{p.name}</button>)}</div>}
             <div className="hint"><i />{hint}</div>
-            {sel.depth > 0 && <div className="t note">Межі на карті орієнтовні: вони показують, де роблять вино, а не юридичні кордони апеласьйону.</div>}
+            {sel.depth > 0 && <div className="t note">{BOUNDS[sel.b || 'u']}</div>}
             {zoneLessons.length > 0 && (
               <div className="learn"><div className="k">Вивчити</div>
                 {zoneLessons.map(l => l.published

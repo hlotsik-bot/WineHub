@@ -5,7 +5,7 @@ export type Wine = {
 export type Producer = { id: string; name: string; place?: string; founded?: string | null; story?: string; wines: Wine[]; ll?: [number, number] | null; zone?: string | null };
 export type Cru = { t: string; items: string[] };
 export type Zone = {
-  id: string; n: string; s?: string; i?: string; g?: string[]; crus?: Cru[]; approx?: boolean;
+  id: string; n: string; s?: string; i?: string; g?: string[]; crus?: Cru[]; approx?: boolean; b?: 'o' | 'c' | 'u';
   geo?: any; bb?: [[number, number], [number, number]]; k?: Zone[]; p?: Producer[];
 };
 export type Country = {
